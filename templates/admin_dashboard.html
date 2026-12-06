@@ -1,0 +1,421 @@
+{% extends "base.html" %}
+
+{% block title %}Maintenance Operations Console | InfraMitra Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Header & Navigation Pills -->
+    <div class="dash-header">
+        <div>
+            <span class="section-tag">Transit Maintenance Command</span>
+            <h1 style="font-size: 2rem; color: var(--primary);">Operational Maintenance Console</h1>
+            <p style="color: var(--text-secondary); font-size: 0.95rem;">
+                Live surveillance of public water assets, sanitation, and transit infrastructure.
+            </p>
+        </div>
+
+        <div class="dash-nav-pills">
+            <a href="{{ url_for('admin_dashboard') }}" class="active">
+                <i class="fa-solid fa-chart-line"></i> Overview
+            </a>
+            <a href="{{ url_for('admin_water_conservation') }}">
+                <i class="fa-solid fa-faucet-drip"></i> Water Conservation
+            </a>
+            <a href="{{ url_for('admin_locations') }}">
+                <i class="fa-solid fa-qrcode"></i> QR Asset Manager
+            </a>
+            <a href="{{ url_for('admin_model_eval') }}">
+                <i class="fa-solid fa-brain"></i> AI Model Metrics
+            </a>
+        </div>
+    </div>
+
+    <!-- Stat Cards Grid -->
+    <div class="stats-grid">
+        <div class="stat-card stat-primary">
+            <div class="stat-icon">
+                <i class="fa-solid fa-clipboard-list"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">{{ summary.total }}</div>
+                <div class="stat-label">Total Reports</div>
+            </div>
+        </div>
+
+        <div class="stat-card stat-warning">
+            <div class="stat-icon">
+                <i class="fa-solid fa-clock"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">{{ summary.pending }}</div>
+                <div class="stat-label">Pending Action</div>
+            </div>
+        </div>
+
+        <div class="stat-card stat-info-card">
+            <div class="stat-icon">
+                <i class="fa-solid fa-wrench"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">{{ summary.in_progress }}</div>
+                <div class="stat-label">In Progress</div>
+            </div>
+        </div>
+
+        <div class="stat-card stat-success">
+            <div class="stat-icon">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">{{ summary.resolved }}</div>
+                <div class="stat-label">Resolved Issues</div>
+            </div>
+        </div>
+
+        <div class="stat-card stat-danger">
+            <div class="stat-icon">
+                <i class="fa-solid fa-fire"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">{{ summary.urgent_high }}</div>
+                <div class="stat-label">Urgent / High</div>
+            </div>
+        </div>
+
+        <div class="stat-card stat-water">
+            <div class="stat-icon">
+                <i class="fa-solid fa-hand-holding-droplet"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">{{ summary.water_unresolved }}</div>
+                <div class="stat-label">Active Water Leaks</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Charts Section -->
+    <div class="charts-grid">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3><i class="fa-solid fa-chart-pie" style="color: var(--primary);"></i> Issues by Category</h3>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">Real-time breakdown</span>
+            </div>
+            <div style="position: relative; height: 260px;">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3><i class="fa-solid fa-chart-simple" style="color: var(--secondary);"></i> Maintenance Resolution Pipeline</h3>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">Workflow stages</span>
+            </div>
+            <div style="position: relative; height: 260px;">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="filter-card">
+        <form action="{{ url_for('admin_dashboard') }}" method="GET" class="filter-form">
+            <div class="filter-item" style="flex: 1.5;">
+                <label for="filter-search"><i class="fa-solid fa-magnifying-glass"></i> Search</label>
+                <input type="text" name="search" id="filter-search" class="form-control" 
+                       placeholder="Search by ID, Location, Facility, Keywords..." value="{{ current_filters.search or '' }}">
+            </div>
+
+            <div class="filter-item">
+                <label for="filter-status"><i class="fa-solid fa-list-check"></i> Status</label>
+                <select name="status" id="filter-status" class="form-control">
+                    <option value="All" {% if current_filters.status == 'All' %}selected{% endif %}>All Statuses</option>
+                    <option value="Pending" {% if current_filters.status == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option value="In Progress" {% if current_filters.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                    <option value="Resolved" {% if current_filters.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                </select>
+            </div>
+
+            <div class="filter-item">
+                <label for="filter-priority"><i class="fa-solid fa-triangle-exclamation"></i> Priority</label>
+                <select name="priority" id="filter-priority" class="form-control">
+                    <option value="All" {% if current_filters.priority == 'All' %}selected{% endif %}>All Priorities</option>
+                    <option value="Urgent" {% if current_filters.priority == 'Urgent' %}selected{% endif %}>Urgent</option>
+                    <option value="High" {% if current_filters.priority == 'High' %}selected{% endif %}>High</option>
+                    <option value="Medium" {% if current_filters.priority == 'Medium' %}selected{% endif %}>Medium</option>
+                    <option value="Low" {% if current_filters.priority == 'Low' %}selected{% endif %}>Low</option>
+                </select>
+            </div>
+
+            <div class="filter-item">
+                <label for="filter-category"><i class="fa-solid fa-layer-group"></i> Category</label>
+                <select name="category" id="filter-category" class="form-control">
+                    <option value="All" {% if current_filters.category == 'All' %}selected{% endif %}>All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}" {% if current_filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary" style="padding: 0.7rem 1.25rem;">
+                    Filter
+                </button>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline" style="padding: 0.7rem 1rem;">
+                    Reset
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Reports Data Table -->
+    <div class="table-card">
+        <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="font-size: 1.2rem; color: var(--secondary);">
+                <i class="fa-solid fa-table-list"></i> Incident Reports ({{ reports|length }})
+            </h3>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Photo</th>
+                        <th>Report ID</th>
+                        <th>Date & Time</th>
+                        <th>Facility & Location</th>
+                        <th>Category</th>
+                        <th>AI Prediction</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Duplicates</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reports %}
+                    <tr>
+                        <td>
+                            <img src="{{ url_for('static', filename=r.photo_path) }}" 
+                                 alt="Thumbnail" class="report-thumb" 
+                                 onclick="window.open('{{ url_for('static', filename=r.photo_path) }}', '_blank')">
+                        </td>
+                        <td>
+                            <strong>{{ r.report_id }}</strong>
+                        </td>
+                        <td style="color: var(--text-secondary); font-size: 0.82rem; white-space: nowrap;">
+                            {{ r.created_at }}
+                        </td>
+                        <td>
+                            <div style="font-weight: 600; color: var(--secondary);">{{ r.facility_name }}</div>
+                            <div style="font-size: 0.78rem; color: var(--text-muted);">
+                                {{ r.platform_area }} &bull; <code>{{ r.location_id }}</code>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-weight: 500;">{{ r.reported_category }}</div>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Sev: {{ r.severity }}</span>
+                        </td>
+                        <td>
+                            {% if r.predicted_category %}
+                            <div style="font-size: 0.82rem; font-weight: 600; color: var(--primary);">
+                                {{ r.predicted_category }}
+                            </div>
+                            <div style="font-size: 0.75rem;">
+                                Conf: <strong>{{ (r.confidence * 100) | round | int }}%</strong>
+                                {% if r.is_uncertain %}
+                                <span class="badge" style="background: var(--accent-light); color: var(--text-gold); font-size: 0.7rem; padding: 0.15rem 0.4rem; border: 1px solid var(--accent);">
+                                    Uncertain
+                                </span>
+                                {% endif %}
+                            </div>
+                            {% else %}
+                            <span style="color: var(--text-muted); font-size: 0.8rem;">Pending AI</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge priority-{{ r.priority.lower() }}">
+                                {{ r.priority }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge badge-{{ r.status.lower().replace(' ', '-') }}">
+                                {{ r.status }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if r.is_duplicate %}
+                            <span class="badge" style="background: var(--terracotta-light); color: var(--terracotta); border: 1px solid var(--terracotta);" title="Duplicate of {{ r.duplicate_of }}">
+                                <i class="fa-solid fa-copy"></i> Duplicate
+                            </span>
+                            {% else %}
+                            <span style="color: var(--text-muted); font-size: 0.8rem;">Unique</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <button type="button" class="btn btn-outline inspect-report-btn" 
+                                    style="font-size: 0.78rem; padding: 0.4rem 0.75rem;"
+                                    data-report='{{ r | tojson }}'>
+                                <i class="fa-solid fa-pen-to-square"></i> Inspect & Update
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="10" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                            <i class="fa-solid fa-folder-open" style="font-size: 2.5rem; margin-bottom: 0.75rem; display: block; color: var(--border-strong);"></i>
+                            No maintenance reports found matching the selected criteria.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ================= Modal Dialog for Report Inspection & Status Update ================= -->
+<div class="modal-overlay" id="report-action-modal">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <div>
+                <span class="section-tag" style="margin-bottom: 0;">Report Inspector</span>
+                <h3 id="modal-report-id" style="color: var(--primary);">IM-00000000-0000</h3>
+            </div>
+            <button type="button" id="modal-close-btn" class="modal-close">&times;</button>
+        </div>
+
+        <form id="modal-update-form" method="POST" enctype="multipart/form-data">
+            <div class="modal-body">
+                <!-- Potential Duplicate Banner -->
+                <div class="alert alert-warning" id="modal-duplicates-box" style="display: none; margin-bottom: 1.25rem;">
+                    <i class="fa-solid fa-triangle-exclamation alert-icon"></i>
+                    <div>
+                        <strong>Potential Duplicate Detected:</strong> This complaint matches an active issue at this same location.
+                        Reported earlier as: <strong id="modal-duplicate-parent"></strong>.
+                    </div>
+                </div>
+
+                <!-- Photos Row -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label class="form-label">Submitted Issue Photo</label>
+                        <div style="border-radius: var(--radius-md); overflow: hidden; border: 1.5px solid var(--border); max-height: 220px;">
+                            <img id="modal-photo-img" src="" alt="Issue Photo" style="width: 100%; height: 220px; object-fit: cover;">
+                        </div>
+                    </div>
+
+                    <div id="modal-after-photo-container" style="display: none;">
+                        <label class="form-label" style="color: var(--secondary);"><i class="fa-solid fa-circle-check"></i> Repair Completed Photo</label>
+                        <div style="border-radius: var(--radius-md); overflow: hidden; border: 1.5px solid var(--secondary); max-height: 220px;">
+                            <img id="modal-after-photo-img" src="" alt="After Repair Photo" style="width: 100%; height: 220px; object-fit: cover;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Inspection Card -->
+                <div id="modal-ai-box" style="background: var(--primary-light); border: 1px solid var(--border); border-left: 4px solid var(--secondary); border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                        <h4 style="font-size: 0.95rem; color: var(--primary);"><i class="fa-solid fa-robot"></i> AI Vision Model Recommendation</h4>
+                        <span id="modal-ai-uncertain" class="badge" style="background: var(--accent-light); color: var(--text-gold); border: 1px solid var(--accent); display: none;">Low Confidence / Manual Review</span>
+                    </div>
+                    <div style="display: flex; gap: 2rem; font-size: 0.88rem;">
+                        <div>Predicted Class: <strong id="modal-ai-category" style="color: var(--primary);">-</strong></div>
+                        <div>Model Confidence: <strong id="modal-ai-confidence" style="color: var(--secondary);">-</strong></div>
+                    </div>
+                </div>
+
+                <!-- Information Grid -->
+                <div class="form-grid" style="margin-bottom: 1.5rem;">
+                    <div>
+                        <label class="form-label">Location</label>
+                        <p id="modal-location-text" style="font-size: 0.9rem; font-weight: 600; color: var(--secondary);"></p>
+                        <small style="color: var(--text-muted);">Location ID: <code id="modal-location-id"></code></small>
+                    </div>
+
+                    <div>
+                        <label class="form-label">Reported Category & Severity</label>
+                        <p id="modal-reported-category" style="font-size: 0.9rem; font-weight: 600; color: var(--primary);"></p>
+                        <small style="color: var(--text-muted);">Observed Severity: <span id="modal-severity"></span></small>
+                    </div>
+
+                    <div class="full-width">
+                        <label class="form-label">Passenger Notes / Description</label>
+                        <p id="modal-description" style="font-size: 0.88rem; background: var(--bg-surface); color: var(--text-primary); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border);"></p>
+                    </div>
+                </div>
+
+                <!-- Maintenance Action Controls -->
+                <div style="border-top: 1px solid var(--border); padding-top: 1.25rem;">
+                    <h4 style="font-size: 1.05rem; margin-bottom: 1rem; color: var(--primary);">
+                        <i class="fa-solid fa-sliders"></i> Adjust Maintenance Status & Priority
+                    </h4>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="modal-status-select" class="form-label">Update Status <span class="required">*</span></label>
+                            <select name="status" id="modal-status-select" class="form-control" required>
+                                <option value="Pending">Pending (In Queue)</option>
+                                <option value="In Progress">In Progress (Technician Dispatched)</option>
+                                <option value="Resolved">Resolved (Repair Finished)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="modal-priority-select" class="form-label">Adjust Priority</label>
+                            <select name="priority" id="modal-priority-select" class="form-control">
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                                <option value="Urgent">Urgent</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="modal-category-select" class="form-label">Correct Category (Admin Override)</label>
+                            <select name="category" id="modal-category-select" class="form-control">
+                                {% for cat in categories %}
+                                <option value="{{ cat }}">{{ cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="modal-notes" class="form-label">Maintenance Notes / Action Taken</label>
+                            <textarea name="notes" id="modal-notes" class="form-control" 
+                                      placeholder="e.g. Replaced leaking brass spindle valve, tested under full pressure..."></textarea>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label class="form-label">Upload After-Repair Photograph (Proof of Resolution)</label>
+                            <input type="file" name="after_photo" class="form-control" accept="image/*">
+                            <small style="color: var(--text-muted); font-size: 0.8rem;">Attach photo proving the leak or damage has been rectified.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" id="modal-cancel-btn">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Maintenance Record
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Embed dashboard stats payload for Chart.js
+    window.dashboardData = {
+        categories: {{ summary.categories_stat | tojson }},
+        statuses: {{ summary.status_stat | tojson }}
+    };
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

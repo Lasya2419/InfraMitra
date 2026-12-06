@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Report a Problem | InfraMitra Transit Monitoring{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <div class="form-header">
+            <span class="section-tag">Passenger Assistance Portal</span>
+            <h1 class="form-title">Report Infrastructure Issue</h1>
+            <p class="form-subtitle">Upload a photo to notify station maintenance crews immediately.</p>
+        </div>
+
+        {% if location %}
+        <!-- Verified Location Banner when scanned from QR -->
+        <div class="location-banner">
+            <div class="location-banner-icon">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div class="location-banner-details">
+                <h4>Verified Location: <strong>{{ location.location_id }}</strong></h4>
+                <p>
+                    <i class="fa-solid {% if location.facility_type == 'railway' %}fa-train{% else %}fa-bus{% endif %}"></i>
+                    <strong>{{ location.facility_name }}</strong> • {{ location.platform_area }} • <em>{{ location.asset_id }}</em>
+                </p>
+            </div>
+        </div>
+        {% elif location_id_query and not location %}
+        <!-- Warning for Invalid Location ID -->
+        <div class="alert alert-warning" role="alert" style="margin-bottom: 1.5rem;">
+            <i class="fa-solid fa-triangle-exclamation alert-icon"></i>
+            <div>
+                <strong>Location ID "{{ location_id_query }}" was not found.</strong><br>
+                Please select your location from the registered list below, or verify the QR code.
+            </div>
+        </div>
+        {% endif %}
+
+        <form action="{{ url_for('report_problem') }}" method="POST" enctype="multipart/form-data" id="passenger-report-form">
+            
+            {% if not location and all_locations %}
+            <div class="form-group full-width">
+                <label for="registered-locations-select" class="form-label">
+                    <i class="fa-solid fa-qrcode"></i> Quick Select Registered Station / Bus Stand
+                </label>
+                <select id="registered-locations-select" class="form-control">
+                    <option value="">-- Choose from existing transit locations --</option>
+                    {% for loc in all_locations %}
+                    <option value="{{ loc.location_id }}"
+                            data-facility-type="{{ loc.facility_type }}"
+                            data-facility-name="{{ loc.facility_name }}"
+                            data-platform-area="{{ loc.platform_area }}"
+                            data-asset-id="{{ loc.asset_id }}">
+                        [{{ loc.location_id }}] {{ loc.facility_name }} - {{ loc.platform_area }} ({{ loc.asset_id }})
+                    </option>
+                    {% endfor %}
+                </select>
+                <small style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.35rem; display: block;">
+                    Selecting a location will autofill the station, platform, and asset fields below.
+                </small>
+            </div>
+            {% endif %}
+
+            <div class="form-grid">
+                <!-- Location ID -->
+                <div class="form-group">
+                    <label for="location_id" class="form-label">Location Identifier <span class="required">*</span></label>
+                    <input type="text" name="location_id" id="location_id" class="form-control" 
+                           value="{{ location.location_id if location else (location_id_query or '') }}" 
+                           placeholder="e.g., ST01-P01-T01" required {% if location %}readonly style="background-color: var(--bg-alt); color: var(--text-secondary); cursor: not-allowed;"{% endif %}>
+                </div>
+
+                <!-- Facility Type -->
+                <div class="form-group">
+                    <label for="facility_type" class="form-label">Transit Facility <span class="required">*</span></label>
+                    <select name="facility_type" id="facility_type" class="form-control" required>
+                        <option value="railway" {% if location and location.facility_type == 'railway' %}selected{% endif %}>Railway Station</option>
+                        <option value="bus" {% if location and location.facility_type == 'bus' %}selected{% endif %}>Bus Stand / Terminal</option>
+                    </select>
+                </div>
+
+                <!-- Facility Name -->
+                <div class="form-group">
+                    <label for="facility_name" class="form-label">Station / Terminal Name <span class="required">*</span></label>
+                    <input type="text" name="facility_name" id="facility_name" class="form-control" 
+                           value="{{ location.facility_name if location else '' }}" 
+                           placeholder="e.g. KSR Central Railway Station" required>
+                </div>
+
+                <!-- Platform or Area -->
+                <div class="form-group">
+                    <label for="platform_area" class="form-label">Platform / Concourse / Area <span class="required">*</span></label>
+                    <input type="text" name="platform_area" id="platform_area" class="form-control" 
+                           value="{{ location.platform_area if location else '' }}" 
+                           placeholder="e.g. Platform 1 (North End)" required>
+                </div>
+
+                <!-- Specific Asset -->
+                <div class="form-group full-width">
+                    <label for="asset_id" class="form-label">Specific Asset / Tap Identifier <span class="required">*</span></label>
+                    <input type="text" name="asset_id" id="asset_id" class="form-control" 
+                           value="{{ location.asset_id if location else '' }}" 
+                           placeholder="e.g. Water Tap 01, Drinking Water Fountain near Coach S3" required>
+                </div>
+
+                <!-- Problem Category -->
+                <div class="form-group full-width">
+                    <label for="reported_category" class="form-label">Problem Category <span class="required">*</span></label>
+                    <select name="reported_category" id="reported_category" class="form-control" required>
+                        <option value="">-- Select problem category --</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Severity Level -->
+                <div class="form-group">
+                    <label for="severity" class="form-label">Observed Severity <span class="required">*</span></label>
+                    <select name="severity" id="severity" class="form-control" required>
+                        <option value="Low">Low (Minor drip / hairline issue)</option>
+                        <option value="Medium" selected>Medium (Continuous steady drip / noticeable defect)</option>
+                        <option value="High">High (Rapid flow / overflow / heavy splashing)</option>
+                        <option value="Severe">Severe (Major pipe burst / severe platform waterlogging)</option>
+                    </select>
+                </div>
+
+                <!-- Optional Description -->
+                <div class="form-group full-width">
+                    <label for="description" class="form-label">Optional Description / Remarks</label>
+                    <textarea name="description" id="description" class="form-control" 
+                              placeholder="Any additional details (e.g., tap handle completely missing, water spilling onto waiting tracks)..."></textarea>
+                </div>
+
+                <!-- Photo Upload Area -->
+                <div class="form-group full-width">
+                    <label class="form-label">Photograph of Problem <span class="required">*</span></label>
+                    
+                    <div class="upload-box" id="upload-box">
+                        <input type="file" name="photo" id="photo-input" class="upload-input" accept="image/*" capture="environment" required>
+                        <div class="upload-icon">
+                            <i class="fa-solid fa-camera"></i>
+                        </div>
+                        <div class="upload-text">Click to snap a photo or choose from gallery</div>
+                        <div class="upload-sub">Supports JPG, PNG, WEBP (Max 16 MB)</div>
+                    </div>
+
+                    <!-- Live Image Preview -->
+                    <div class="preview-container" id="preview-container">
+                        <img id="preview-image" src="" alt="Selected Issue Preview">
+                        <button type="button" class="remove-preview-btn" id="remove-preview-btn" title="Remove photo">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div style="margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary" id="submit-report-btn" style="width: 100%; padding: 0.95rem; font-size: 1.05rem;">
+                    <i class="fa-solid fa-paper-plane"></i> Submit Incident Report
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

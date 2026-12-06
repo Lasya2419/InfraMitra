@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}InfraMitra | AI Public Infrastructure Monitoring & Water Conservation{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-container">
+        <div class="hero-content">
+            <div class="hero-pill">
+                <i class="fa-solid fa-bolt"></i> Instant Civic Reporting • No App Download Required
+            </div>
+            <h1 class="hero-title">
+                Report Station & Bus Stand Problems in <span class="hero-gradient-text">10 Seconds</span>.
+            </h1>
+            <p class="hero-subtitle">
+                InfraMitra bridges passengers and facility managers. Scan QR codes affixed at water taps, platforms, and sanitation zones to immediately alert maintenance crews and prevent water wastage.
+            </p>
+            <div class="hero-actions">
+                <a href="{{ url_for('report_problem') }}" class="btn btn-primary">
+                    <i class="fa-solid fa-camera"></i> Report a Problem Now
+                </a>
+                <a href="{{ url_for('track_report') }}" class="btn btn-secondary">
+                    <i class="fa-solid fa-magnifying-glass"></i> Track an Existing Report
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-card">
+            <div class="hero-qr-preview">
+                <img src="{{ url_for('static', filename='qr_codes/ST01-P01-T01.png') }}" alt="InfraMitra Sample QR Code">
+            </div>
+            <h3 style="color: #ffffff; font-size: 1.15rem; margin-bottom: 0.35rem;">Sample QR Station Placard</h3>
+            <p class="hero-qr-caption">
+                Simulate scanning this QR code to report an issue for <strong>Tap 01, Platform 1 (KSR Railway Station)</strong>.
+            </p>
+            <div style="margin-top: 1rem;">
+                <a href="{{ url_for('report_problem', location_id='ST01-P01-T01') }}" class="btn btn-outline" style="background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.3); font-size: 0.85rem; padding: 0.5rem 1rem;">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Test QR Scan Link
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="section" id="how-it-works">
+    <div class="section-header">
+        <span class="section-tag">Zero Installation Workflow</span>
+        <h2 class="section-title">How QR-Based Reporting Works</h2>
+        <p class="section-desc">
+            Designed for busy transit hubs where passengers need to flag faulty taps or broken infrastructure without filling lengthy forms.
+        </p>
+    </div>
+
+    <div class="steps-grid">
+        <div class="step-card">
+            <span class="step-number">01</span>
+            <div class="step-icon">
+                <i class="fa-solid fa-qrcode"></i>
+            </div>
+            <h3 class="step-title">Scan Asset QR Code</h3>
+            <p class="step-text">
+                Point your smartphone camera at the waterproof QR code affixed beside any tap, platform bench, or washroom. No app install needed.
+            </p>
+        </div>
+
+        <div class="step-card">
+            <span class="step-number">02</span>
+            <div class="step-icon">
+                <i class="fa-solid fa-location-crosshairs"></i>
+            </div>
+            <h3 class="step-title">Instant Location Prefill</h3>
+            <p class="step-text">
+                The webpage automatically identifies the station, platform number, and specific tap/asset ID. Zero typing required.
+            </p>
+        </div>
+
+        <div class="step-card">
+            <span class="step-number">03</span>
+            <div class="step-icon">
+                <i class="fa-solid fa-microchip"></i>
+            </div>
+            <h3 class="step-title">Upload Photo & AI Audit</h3>
+            <p class="step-text">
+                Snap a photo. Our deep learning vision model classifies the failure type, estimates urgency, and checks for duplicates.
+            </p>
+        </div>
+
+        <div class="step-card">
+            <span class="step-number">04</span>
+            <div class="step-icon">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+            </div>
+            <h3 class="step-title">Maintenance Dispatched</h3>
+            <p class="step-text">
+                Station staff receive high-priority alerts on their dashboard, conduct repairs, and log before-and-after proof.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Problem Categories Section -->
+<section class="section" style="background-color: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-xl); margin-bottom: 4rem; padding: 3rem 2rem;">
+    <div class="section-header">
+        <span class="section-tag">Scope of Coverage</span>
+        <h2 class="section-title">Supported Infrastructure Categories</h2>
+        <p class="section-desc">
+            InfraMitra focuses heavily on water conservation while simultaneously addressing public transit amenities.
+        </p>
+    </div>
+
+    <div class="categories-grid">
+        <div class="category-card">
+            <div class="category-icon cat-water">
+                <i class="fa-solid fa-faucet-drip"></i>
+            </div>
+            <div class="category-content">
+                <h3>Water Leakage & Dripping Taps</h3>
+                <p>Loose washers, dripping valves, and faulty fountain nozzles that waste thousands of litres daily.</p>
+            </div>
+        </div>
+
+        <div class="category-card">
+            <div class="category-icon cat-overflow">
+                <i class="fa-solid fa-water"></i>
+            </div>
+            <div class="category-content">
+                <h3>Overflowing Taps & Tanks</h3>
+                <p>Stuck float valves, open main taps, or overhead tanks spilling continuously onto platforms.</p>
+            </div>
+        </div>
+
+        <div class="category-card">
+            <div class="category-icon cat-pipe">
+                <i class="fa-solid fa-burst"></i>
+            </div>
+            <div class="category-content">
+                <h3>Damaged Water Pipes</h3>
+                <p>Fractured PVC pipes, rusted joints, or pressurized jet spraying water under platforms.</p>
+            </div>
+        </div>
+
+        <div class="category-card">
+            <div class="category-icon cat-drainage">
+                <i class="fa-solid fa-cloud-showers-heavy"></i>
+            </div>
+            <div class="category-content">
+                <h3>Drainage & Waterlogging</h3>
+                <p>Clogged culverts, stagnant puddles, overflowing grates causing health hazards to commuters.</p>
+            </div>
+        </div>
+
+        <div class="category-card">
+            <div class="category-icon cat-facility">
+                <i class="fa-solid fa-couch"></i>
+            </div>
+            <div class="category-content">
+                <h3>Damaged Public Facilities</h3>
+                <p>Broken waiting hall seats, damaged trash receptacles, missing handrails, broken display boards.</p>
+            </div>
+        </div>
+
+        <div class="category-card">
+            <div class="category-icon cat-other">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="category-content">
+                <h3>Other Maintenance Issues</h3>
+                <p>Exposed electrical wiring, slippery tiling, missing signage, or general transit sanitation defects.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action Banner -->
+<section class="section" style="padding-top: 0;">
+    <div style="background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border: 1.5px solid var(--accent); border-radius: var(--radius-xl); padding: 3.5rem 2rem; text-align: center; color: #FAF7F0; box-shadow: var(--shadow-lg);">
+        <h2 style="color: #FAF7F0; font-size: 2.2rem; margin-bottom: 1rem;">Spot an infrastructure problem right now?</h2>
+        <p style="color: rgba(250, 247, 240, 0.88); max-width: 600px; margin: 0 auto 2rem; font-size: 1.05rem;">
+            Help save precious water and keep our railway platforms and bus terminals clean, safe, and passenger-friendly.
+        </p>
+        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+            <a href="{{ url_for('report_problem') }}" class="btn btn-primary" style="padding: 0.85rem 2rem; background: var(--accent); color: var(--primary-dark); font-weight: 700;">
+                <i class="fa-solid fa-camera"></i> Open Incident Report Form
+            </a>
+            <a href="{{ url_for('admin_login') }}" class="btn btn-secondary" style="background: rgba(250, 247, 240, 0.12); color: #FAF7F0; border: 1px solid rgba(250, 247, 240, 0.3);">
+                <i class="fa-solid fa-shield-halved"></i> Maintenance Admin Login
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

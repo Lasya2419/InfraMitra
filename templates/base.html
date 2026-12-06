@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}InfraMitra | AI Public Infrastructure Monitoring{% endblock %}</title>
+    <meta name="description" content="AI-based public infrastructure problem reporting and water conservation monitoring system for railway stations and bus stands.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Feather Icons / FontAwesome CDN for clean icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="navbar" id="main-nav">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="brand-logo" id="nav-brand-logo">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-faucet-drip"></i>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-title">Infra<span class="brand-accent">Mitra</span></span>
+                    <span class="brand-sub">Transit Infrastructure Sentinel</span>
+                </div>
+            </a>
+            
+            <button class="nav-toggle" id="nav-toggle-btn" aria-label="Toggle navigation">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            
+            <div class="nav-menu" id="nav-menu">
+                <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" id="nav-home">
+                    <i class="fa-solid fa-house"></i> Home
+                </a>
+                <a href="{{ url_for('report_problem') }}" class="nav-link nav-btn-cta {% if request.endpoint == 'report_problem' %}active{% endif %}" id="nav-report">
+                    <i class="fa-solid fa-camera"></i> Report a Problem
+                </a>
+                <a href="{{ url_for('track_report') }}" class="nav-link {% if request.endpoint == 'track_report' %}active{% endif %}" id="nav-track">
+                    <i class="fa-solid fa-magnifying-glass"></i> Track Status
+                </a>
+                {% if session.get('admin_user') %}
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-link nav-link-admin" id="nav-admin-dashboard">
+                    <i class="fa-solid fa-shield-halved"></i> Admin Console
+                </a>
+                <a href="{{ url_for('admin_logout') }}" class="nav-link nav-link-logout" id="nav-admin-logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </a>
+                {% else %}
+                <a href="{{ url_for('admin_login') }}" class="nav-link nav-link-admin-login" id="nav-admin-login">
+                    <i class="fa-solid fa-lock"></i> Staff Login
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Notifications -->
+    <div class="flash-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}" role="alert">
+                        <i class="fa-solid {% if category == 'success' %}fa-circle-check{% elif category == 'danger' or category == 'error' %}fa-circle-exclamation{% elif category == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %} alert-icon"></i>
+                        <span>{{ message }}</span>
+                        <button type="button" class="alert-close" onclick="this.parentElement.remove()" aria-label="Close alert">&times;</button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content Block -->
+    <main class="main-wrapper">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="footer-logo">
+                        <i class="fa-solid fa-faucet-drip"></i>
+                        <span>Infra<strong>Mitra</strong></span>
+                    </div>
+                    <p class="footer-desc">
+                        AI-assisted civic infrastructure monitoring and water conservation system. Designed for rapid QR-enabled reporting at Indian railway stations and bus terminals.
+                    </p>
+                    <div class="academic-badge">
+                        <i class="fa-solid fa-graduation-cap"></i> B.Tech AIML Mini-Project Prototype
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Quick Navigation</h4>
+                    <ul>
+                        <li><a href="{{ url_for('index') }}"><i class="fa-solid fa-angle-right"></i> Project Overview</a></li>
+                        <li><a href="{{ url_for('report_problem') }}"><i class="fa-solid fa-angle-right"></i> Scan & Report an Issue</a></li>
+                        <li><a href="{{ url_for('track_report') }}"><i class="fa-solid fa-angle-right"></i> Check Report Progress</a></li>
+                        <li><a href="{{ url_for('admin_login') }}"><i class="fa-solid fa-angle-right"></i> Maintenance Staff Portal</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-categories">
+                    <h4>Report Categories</h4>
+                    <ul>
+                        <li><i class="fa-solid fa-tint"></i> Water Leakage / Dripping Taps</li>
+                        <li><i class="fa-solid fa-water"></i> Overflowing Tanks & Taps</li>
+                        <li><i class="fa-solid fa-burst"></i> Damaged Water Pipes</li>
+                        <li><i class="fa-solid fa-cloud-showers-heavy"></i> Waterlogging & Drainage</li>
+                    </ul>
+                </div>
+
+                <div class="footer-notice">
+                    <h4>Disclaimer</h4>
+                    <p class="disclaimer-text">
+                        InfraMitra is an academic research & engineering prototype developed for demonstrating AI image classification and QR dispatch workflows. It is not an official portal of Indian Railways or State Road Transport Corporations.
+                    </p>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 InfraMitra. Open-Source Civic Innovation & AI-Assisted Maintenance.</p>
+                <div class="footer-bottom-links">
+                    <span>Python Flask</span> • <span>PyTorch & OpenCV</span> • <span>SQLite</span> • <span>Chart.js</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

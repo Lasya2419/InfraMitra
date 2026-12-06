@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block title %}Water Conservation Surveillance | InfraMitra Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Header & Navigation Pills -->
+    <div class="dash-header">
+        <div>
+            <span class="section-tag" style="color: var(--secondary); background: var(--secondary-light); border-color: var(--secondary);">Sustainability & Resource Conservation</span>
+            <h1 style="font-size: 2rem; color: var(--primary);">Water Conservation Dashboard</h1>
+            <p style="color: var(--text-secondary); font-size: 0.95rem;">
+                Tracking station water tap leakages, overflow duration, and preventing precious civic water loss.
+            </p>
+        </div>
+
+        <div class="dash-nav-pills">
+            <a href="{{ url_for('admin_dashboard') }}">
+                <i class="fa-solid fa-chart-line"></i> Overview
+            </a>
+            <a href="{{ url_for('admin_water_conservation') }}" class="active">
+                <i class="fa-solid fa-faucet-drip"></i> Water Conservation
+            </a>
+            <a href="{{ url_for('admin_locations') }}">
+                <i class="fa-solid fa-qrcode"></i> QR Asset Manager
+            </a>
+            <a href="{{ url_for('admin_model_eval') }}">
+                <i class="fa-solid fa-brain"></i> AI Model Metrics
+            </a>
+        </div>
+    </div>
+
+    <!-- Transparent Estimation Notice (Section 9 Requirement) -->
+    <div class="alert alert-info" role="alert" style="margin-bottom: 2rem; background: var(--primary-light); border: 1px solid var(--border); border-left: 4px solid var(--secondary);">
+        <i class="fa-solid fa-circle-info alert-icon" style="color: var(--secondary); font-size: 1.4rem;"></i>
+        <div>
+            <strong style="color: var(--primary);">Hydraulic Estimation Notice:</strong><br>
+            <span style="font-size: 0.86rem; color: var(--text-secondary);">
+                Water wastage figures displayed below are <strong>mathematical approximations</strong> derived from standard hydraulic plumbing flow benchmarks (dripping tap: 1.5 - 12 L/hr; overflowing faucet: 6 - 15 L/min; damaged pipe: 50 - 1800 L/hr) multiplied by the elapsed duration between initial passenger reporting and verified repair resolution. These are <strong>engineering estimates</strong> and not calibrated physical water meter measurements.
+            </span>
+        </div>
+    </div>
+
+    <!-- Stat Cards Grid -->
+    <div class="stats-grid">
+        <div class="stat-card stat-water">
+            <div class="stat-icon">
+                <i class="fa-solid fa-droplet"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">{{ data.total_reported_leaks }}</div>
+                <div class="stat-label">Reported Water Leaks</div>
+            </div>
+        </div>
+
+        <div class="stat-card stat-danger">
+            <div class="stat-icon">
+                <i class="fa-solid fa-faucet"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">{{ data.unresolved_leaks }}</div>
+                <div class="stat-label">Unresolved Leaks</div>
+            </div>
+        </div>
+
+        <div class="stat-card stat-success">
+            <div class="stat-icon">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">{{ data.resolved_leaks }}</div>
+                <div class="stat-label">Repaired / Saved</div>
+            </div>
+        </div>
+
+        <div class="stat-card stat-warning">
+            <div class="stat-icon">
+                <i class="fa-solid fa-hourglass-half"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">{{ data.awaiting_dispatch }}</div>
+                <div class="stat-label">Awaiting Dispatch</div>
+            </div>
+        </div>
+
+        <div class="stat-card stat-primary">
+            <div class="stat-icon">
+                <i class="fa-solid fa-chart-line"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">{{ data.total_estimated_wasted_litres }} L</div>
+                <div class="stat-label">Estimated Water Loss</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Repeat Leakage Hotspots Section -->
+    <div class="form-card" style="margin-bottom: 2.5rem; padding: 1.75rem; background: var(--bg-card);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <div>
+                <span class="section-tag" style="color: var(--terracotta); background: var(--terracotta-light); border-color: var(--terracotta);">Chronic Vulnerabilities</span>
+                <h3 style="font-size: 1.3rem; color: var(--primary);">Locations with Repeated Leakage Reports</h3>
+            </div>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">
+                Assets with recurrent incidents warranting plumbing valve overhaul
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Location ID</th>
+                        <th>Facility Name</th>
+                        <th>Platform / Concourse</th>
+                        <th>Asset Description</th>
+                        <th>Total Incidents</th>
+                        <th>Currently Unresolved</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in data.hotspots %}
+                    <tr>
+                        <td><code>{{ h.location_id }}</code></td>
+                        <td><strong>{{ h.facility_name }}</strong></td>
+                        <td>{{ h.platform_area }}</td>
+                        <td>{{ h.asset_id }}</td>
+                        <td>
+                            <span class="badge" style="background: var(--terracotta-light); color: var(--terracotta); border: 1px solid var(--terracotta); font-weight: 700;">
+                                {{ h.incident_count }} reports
+                            </span>
+                        </td>
+                        <td>
+                            {% if h.active_count > 0 %}
+                            <span class="badge badge-pending">
+                                <i class="fa-solid fa-triangle-exclamation"></i> {{ h.active_count }} Active
+                            </span>
+                            {% else %}
+                            <span class="badge badge-resolved">
+                                <i class="fa-solid fa-check"></i> All Rectified
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('admin_dashboard', search=h.location_id) }}" class="btn btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.7rem;">
+                                Inspect History
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                            No recurrent leakage hotspots detected.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Water Reports Table with Estimated Waste Details -->
+    <div class="table-card">
+        <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); background: var(--bg-surface);">
+            <h3 style="font-size: 1.2rem; color: var(--primary);">
+                <i class="fa-solid fa-list-check"></i> Water-Related Incident Audit Table
+            </h3>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Report ID</th>
+                        <th>Location & Asset</th>
+                        <th>Problem Category</th>
+                        <th>Severity</th>
+                        <th>Elapsed Time</th>
+                        <th>Flow Benchmark</th>
+                        <th>Estimated Water Lost</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in data.water_reports %}
+                    {% set r = item.report %}
+                    {% set est = item.estimate %}
+                    <tr>
+                        <td><strong>{{ r.report_id }}</strong></td>
+                        <td>
+                            <div style="font-weight: 600;">{{ r.facility_name }}</div>
+                            <div style="font-size: 0.78rem; color: var(--text-muted);">
+                                {{ r.platform_area }} &bull; <code>{{ r.location_id }}</code>
+                            </div>
+                        </td>
+                        <td>{{ r.reported_category }}</td>
+                        <td>
+                            <span class="badge priority-{{ r.priority.lower() }}">{{ r.severity }}</span>
+                        </td>
+                        <td style="color: var(--text-secondary); font-size: 0.85rem;">
+                            {{ est.elapsed_hours }} hrs
+                        </td>
+                        <td style="font-size: 0.85rem; color: var(--text-muted);">
+                            ~{{ est.rate_litres_per_hour }} L/hr
+                        </td>
+                        <td>
+                            <strong style="color: var(--primary);">~{{ est.estimated_litres_wasted }} Litres</strong>
+                            <div style="font-size: 0.72rem; color: var(--text-muted);">(Estimated)</div>
+                        </td>
+                        <td>
+                            <span class="badge badge-{{ r.status.lower().replace(' ', '-') }}">
+                                {{ r.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                            No water-related complaints reported yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

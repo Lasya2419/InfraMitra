@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Report Submitted Successfully | InfraMitra{% endblock %}
+
+{% block content %}
+<div class="confirm-card">
+    <div class="confirm-icon">
+        <i class="fa-solid fa-check"></i>
+    </div>
+    
+    <span class="section-tag" style="color: var(--secondary); background: var(--secondary-light); border-color: var(--secondary);">Complaint Registered</span>
+    <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Thank You for Reporting!</h1>
+    <p style="color: var(--text-secondary); font-size: 0.95rem;">
+        Your report has been logged and forwarded to the station maintenance team.
+    </p>
+
+    <div class="report-id-pill" id="report-id-display">
+        <i class="fa-solid fa-ticket"></i> Report ID: {{ report.report_id }}
+    </div>
+
+    <table class="confirm-details-table">
+        <tr>
+            <th>Status:</th>
+            <td>
+                <span class="badge badge-pending">
+                    <i class="fa-solid fa-clock"></i> {{ report.status }}
+                </span>
+            </td>
+        </tr>
+        <tr>
+            <th>Assigned Priority:</th>
+            <td>
+                <span class="badge priority-{{ report.priority.lower() }}">
+                    <i class="fa-solid fa-fire"></i> {{ report.priority }}
+                </span>
+            </td>
+        </tr>
+        <tr>
+            <th>Facility:</th>
+            <td>{{ report.facility_name }} ({{ report.facility_type | capitalize }})</td>
+        </tr>
+        <tr>
+            <th>Exact Location:</th>
+            <td>{{ report.platform_area }} &bull; {{ report.asset_id }}</td>
+        </tr>
+        <tr>
+            <th>Location Code:</th>
+            <td><code>{{ report.location_id }}</code></td>
+        </tr>
+        <tr>
+            <th>Category:</th>
+            <td><strong>{{ report.reported_category }}</strong></td>
+        </tr>
+        <tr>
+            <th>Date & Time:</th>
+            <td>{{ report.created_at }}</td>
+        </tr>
+    </table>
+
+    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="{{ url_for('track_report', report_id=report.report_id) }}" class="btn btn-primary" id="track-btn">
+            <i class="fa-solid fa-route"></i> Track Report Status
+        </a>
+        <a href="{{ url_for('report_problem') }}" class="btn btn-outline" id="new-report-btn">
+            <i class="fa-solid fa-plus"></i> Submit Another Issue
+        </a>
+    </div>
+</div>
+{% endblock %}

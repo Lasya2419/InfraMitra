@@ -1,0 +1,215 @@
+{
+  "overall_accuracy": 50.0,
+  "macro_f1": 0.406,
+  "macro_precision": 0.4,
+  "macro_recall": 0.5,
+  "classes": [
+    "Water leakage or dripping taps",
+    "Overflowing taps or water tanks",
+    "Damaged water pipes",
+    "Drainage or waterlogging",
+    "Damaged public facilities",
+    "Other maintenance problems"
+  ],
+  "classification_report": {
+    "Water leakage or dripping taps": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1-score": 0.6666666666666666,
+      "support": 2.0
+    },
+    "Overflowing taps or water tanks": {
+      "precision": 0.4,
+      "recall": 1.0,
+      "f1-score": 0.5714285714285714,
+      "support": 2.0
+    },
+    "Damaged water pipes": {
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "f1-score": 0.4,
+      "support": 2.0
+    },
+    "Drainage or waterlogging": {
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1-score": 0.8,
+      "support": 2.0
+    },
+    "Damaged public facilities": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 2.0
+    },
+    "Other maintenance problems": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 2.0
+    },
+    "accuracy": 0.5,
+    "macro avg": {
+      "precision": 0.39999999999999997,
+      "recall": 0.5,
+      "f1-score": 0.4063492063492064,
+      "support": 12.0
+    },
+    "weighted avg": {
+      "precision": 0.39999999999999997,
+      "recall": 0.5,
+      "f1-score": 0.4063492063492064,
+      "support": 12.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      2,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      1,
+      0,
+      0
+    ]
+  ],
+  "details": [
+    {
+      "filename": "leak_tap_01.jpg",
+      "true_label": "Water leakage or dripping taps",
+      "predicted_label": "Water leakage or dripping taps",
+      "confidence": 0.416,
+      "is_uncertain": true,
+      "match": true
+    },
+    {
+      "filename": "leak_tap_02.jpg",
+      "true_label": "Water leakage or dripping taps",
+      "predicted_label": "Overflowing taps or water tanks",
+      "confidence": 0.372,
+      "is_uncertain": true,
+      "match": false
+    },
+    {
+      "filename": "overflow_tank_01.jpg",
+      "true_label": "Overflowing taps or water tanks",
+      "predicted_label": "Overflowing taps or water tanks",
+      "confidence": 0.644,
+      "is_uncertain": false,
+      "match": true
+    },
+    {
+      "filename": "overflow_tank_02.jpg",
+      "true_label": "Overflowing taps or water tanks",
+      "predicted_label": "Overflowing taps or water tanks",
+      "confidence": 0.736,
+      "is_uncertain": false,
+      "match": true
+    },
+    {
+      "filename": "burst_pipe_01.jpg",
+      "true_label": "Damaged water pipes",
+      "predicted_label": "Overflowing taps or water tanks",
+      "confidence": 0.424,
+      "is_uncertain": true,
+      "match": false
+    },
+    {
+      "filename": "burst_pipe_02.jpg",
+      "true_label": "Damaged water pipes",
+      "predicted_label": "Damaged water pipes",
+      "confidence": 0.484,
+      "is_uncertain": true,
+      "match": true
+    },
+    {
+      "filename": "drainage_clog_01.jpg",
+      "true_label": "Drainage or waterlogging",
+      "predicted_label": "Drainage or waterlogging",
+      "confidence": 0.4,
+      "is_uncertain": true,
+      "match": true
+    },
+    {
+      "filename": "drainage_clog_02.jpg",
+      "true_label": "Drainage or waterlogging",
+      "predicted_label": "Drainage or waterlogging",
+      "confidence": 0.514,
+      "is_uncertain": true,
+      "match": true
+    },
+    {
+      "filename": "broken_bench_01.jpg",
+      "true_label": "Damaged public facilities",
+      "predicted_label": "Damaged water pipes",
+      "confidence": 0.542,
+      "is_uncertain": true,
+      "match": false
+    },
+    {
+      "filename": "broken_bench_02.jpg",
+      "true_label": "Damaged public facilities",
+      "predicted_label": "Damaged water pipes",
+      "confidence": 0.459,
+      "is_uncertain": true,
+      "match": false
+    },
+    {
+      "filename": "debris_rubble_01.jpg",
+      "true_label": "Other maintenance problems",
+      "predicted_label": "Drainage or waterlogging",
+      "confidence": 0.321,
+      "is_uncertain": true,
+      "match": false
+    },
+    {
+      "filename": "debris_rubble_02.jpg",
+      "true_label": "Other maintenance problems",
+      "predicted_label": "Overflowing taps or water tanks",
+      "confidence": 0.251,
+      "is_uncertain": true,
+      "match": false
+    }
+  ],
+  "total_samples": 12,
+  "evaluation_timestamp": "2026-10-27"
+}

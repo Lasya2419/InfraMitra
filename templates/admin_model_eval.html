@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+
+{% block title %}AI Model Evaluation & Metrics | InfraMitra Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Header & Navigation Pills -->
+    <div class="dash-header">
+        <div>
+            <span class="section-tag" style="color: var(--secondary); background: var(--secondary-light); border-color: var(--secondary);">Machine Learning Validation</span>
+            <h1 style="font-size: 2rem; color: var(--primary);">AI Vision Model Evaluation</h1>
+            <p style="color: var(--text-secondary); font-size: 0.95rem;">
+                Empirical performance metrics, confusion matrix, and transfer-learning architecture review.
+            </p>
+        </div>
+
+        <div class="dash-nav-pills">
+            <a href="{{ url_for('admin_dashboard') }}">
+                <i class="fa-solid fa-chart-line"></i> Overview
+            </a>
+            <a href="{{ url_for('admin_water_conservation') }}">
+                <i class="fa-solid fa-faucet-drip"></i> Water Conservation
+            </a>
+            <a href="{{ url_for('admin_locations') }}">
+                <i class="fa-solid fa-qrcode"></i> QR Asset Manager
+            </a>
+            <a href="{{ url_for('admin_model_eval') }}" class="active">
+                <i class="fa-solid fa-brain"></i> AI Model Metrics
+            </a>
+        </div>
+    </div>
+
+    <!-- AI Architecture Overview Banner -->
+    <div class="form-card" style="margin-bottom: 2rem; padding: 1.75rem; border-left: 5px solid var(--secondary); background: var(--bg-card);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <span class="badge" style="background: var(--primary-light); color: var(--primary); border: 1px solid var(--border); margin-bottom: 0.5rem;">
+                    MobileNetV2 + OpenCV Feature Fusion
+                </span>
+                <h2 style="font-size: 1.4rem; color: var(--primary); margin-bottom: 0.35rem;">
+                    Neural Pipeline Specifications
+                </h2>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 850px;">
+                    InfraMitra deploys an inverted residual CNN (MobileNetV2) with 3.4M parameters, optimized for low-latency CPU inference on mobile web servers. Images are normalized to 224&times;224 and augmented with OpenCV Canny edge density and HSV water-sheen reflection masks. If predicted probability falls below the confidence threshold (<strong>{{ (confidence_threshold * 100) | round | int }}%</strong>), the system flags the report for manual staff review.
+                </p>
+            </div>
+
+            <div style="text-align: right;">
+                <form action="{{ url_for('admin_run_eval') }}" method="POST">
+                    <button type="submit" class="btn btn-outline" style="font-size: 0.85rem;">
+                        <i class="fa-solid fa-arrows-rotate"></i> Re-Run Evaluation Script
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Explicit Synthetic Dataset Limitation Banner -->
+    <div class="alert alert-warning" role="alert" style="margin-bottom: 2rem; background: var(--accent-light); border: 1.5px solid var(--accent);">
+        <i class="fa-solid fa-triangle-exclamation alert-icon" style="color: var(--accent); font-size: 1.4rem;"></i>
+        <div>
+            <strong style="color: var(--primary);">Dataset Scope Notice: Synthetic Demonstration Data Evaluated</strong><br>
+            <span style="font-size: 0.88rem; color: var(--text-primary);">
+                {{ eval_data.dataset_limitation if eval_data and eval_data.dataset_limitation else "Evaluation was conducted strictly on a small held-out synthetic test set. These metrics verify functional pipeline integration and do not establish generalization to real railway station photography." }}
+            </span>
+            {% if eval_data and eval_data.splits_summary %}
+            <div style="margin-top: 0.5rem; font-size: 0.82rem; font-weight: 600; color: var(--primary);">
+                <i class="fa-solid fa-database"></i> Dataset Split Breakdown: 
+                Train: {{ eval_data.splits_summary.train }} samples &bull;
+                Validation: {{ eval_data.splits_summary.val }} samples &bull;
+                Held-Out Test: {{ eval_data.splits_summary.test }} samples
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if eval_data %}
+    <!-- High-level Metric Cards -->
+    <div class="stats-grid">
+        <div class="stat-card stat-success">
+            <div class="stat-icon">
+                <i class="fa-solid fa-bullseye"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">{{ eval_data.overall_accuracy }}%</div>
+                <div class="stat-label">Test Accuracy</div>
+            </div>
+        </div>
+
+        <div class="stat-card stat-primary">
+            <div class="stat-icon">
+                <i class="fa-solid fa-scale-balanced"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">{{ eval_data.macro_f1 }}</div>
+                <div class="stat-label">Macro F1-Score</div>
+            </div>
+        </div>
+
+        <div class="stat-card stat-info-card">
+            <div class="stat-icon">
+                <i class="fa-solid fa-filter-circle-dollar"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">{{ eval_data.macro_precision }}</div>
+                <div class="stat-label">Macro Precision</div>
+            </div>
+        </div>
+
+        <div class="stat-card stat-water">
+            <div class="stat-icon">
+                <i class="fa-solid fa-magnet"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">{{ eval_data.macro_recall }}</div>
+                <div class="stat-label">Macro Recall</div>
+            </div>
+        </div>
+
+        <div class="stat-card stat-warning">
+            <div class="stat-icon">
+                <i class="fa-solid fa-images"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">{{ eval_data.total_samples }}</div>
+                <div class="stat-label">Held-Out Test Images</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Per-Category Classification Report Table -->
+    <div class="table-card" style="margin-bottom: 2.5rem;">
+        <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); background: var(--bg-surface);">
+            <h3 style="font-size: 1.15rem; color: var(--primary);">
+                <i class="fa-solid fa-table"></i> Per-Class Evaluation Metrics (Held-Out Test Set)
+            </h3>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Infrastructure Category</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>F1-Score</th>
+                        <th>Support (Test Images)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cat in eval_data.classes %}
+                    {% set metrics = eval_data.classification_report.get(cat, {}) %}
+                    <tr>
+                        <td><strong>{{ cat }}</strong></td>
+                        <td>{{ (metrics.get('precision', 0) * 100) | round(1) }}%</td>
+                        <td>{{ (metrics.get('recall', 0) * 100) | round(1) }}%</td>
+                        <td>
+                            <strong style="color: var(--primary);">{{ metrics.get('f1-score', 0) | round(3) }}</strong>
+                        </td>
+                        <td>{{ metrics.get('support', 0) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Confusion Matrix Table -->
+    {% if eval_data.confusion_matrix %}
+    <div class="table-card" style="margin-bottom: 2.5rem;">
+        <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); background: var(--bg-surface);">
+            <h3 style="font-size: 1.15rem; color: var(--primary);">
+                <i class="fa-solid fa-border-all"></i> Confusion Matrix (Actual vs Predicted Classes)
+            </h3>
+            <small style="color: var(--text-muted);">Rows represent Ground Truth (Actual) classes; Columns represent AI Model Predictions.</small>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table" style="text-align: center;">
+                <thead>
+                    <tr>
+                        <th style="text-align: left;">Actual \ Predicted</th>
+                        {% for cat in eval_data.classes %}
+                        <th title="{{ cat }}" style="font-size: 0.78rem;">
+                            C{{ loop.index0 }}
+                        </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in eval_data.confusion_matrix %}
+                    {% set actual_idx = loop.index0 %}
+                    <tr>
+                        <td style="text-align: left; font-weight: 600;">
+                            C{{ actual_idx }}: {{ eval_data.classes[actual_idx] }}
+                        </td>
+                        {% for count in row %}
+                        {% set pred_idx = loop.index0 %}
+                        <td style="{% if actual_idx == pred_idx and count > 0 %}background: var(--secondary-light); font-weight: bold; color: var(--secondary-dark); border: 1px solid var(--secondary);{% elif actual_idx != pred_idx and count > 0 %}background: var(--terracotta-light); font-weight: bold; color: var(--terracotta); border: 1px solid var(--terracotta);{% else %}color: var(--text-muted);{% endif %}">
+                            {{ count }}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Held-Out Sample Inferences Table -->
+    <div class="table-card" style="margin-bottom: 2.5rem;">
+        <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); background: var(--bg-surface);">
+            <h3 style="font-size: 1.15rem; color: var(--primary);">
+                <i class="fa-solid fa-microscope"></i> Individual Test Image Inference Results
+            </h3>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Image File</th>
+                        <th>Ground Truth (Actual)</th>
+                        <th>Predicted Category</th>
+                        <th>Confidence</th>
+                        <th>Outcome</th>
+                        <th>Human Review</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in eval_data.details %}
+                    <tr>
+                        <td><code>{{ item.filename }}</code></td>
+                        <td>{{ item.true_label }}</td>
+                        <td><strong>{{ item.predicted_label }}</strong></td>
+                        <td>
+                            <strong>{{ (item.confidence * 100) | round | int }}%</strong>
+                        </td>
+                        <td>
+                            {% if item.match %}
+                            <span class="badge badge-resolved"><i class="fa-solid fa-check"></i> Correct</span>
+                            {% else %}
+                            <span class="badge badge-pending"><i class="fa-solid fa-xmark"></i> Misclassified</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.is_uncertain or item.manual_review_required %}
+                            <span class="badge" style="background: var(--accent-light); color: var(--text-gold); border: 1px solid var(--accent);">
+                                <i class="fa-solid fa-user-check"></i> Review Needed
+                            </span>
+                            {% else %}
+                            <span class="badge" style="background: var(--bg-surface); color: var(--text-muted); border: 1px solid var(--border);">
+                                Automated Confirmed
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-warning">
+        <i class="fa-solid fa-triangle-exclamation alert-icon"></i>
+        <div>
+            No evaluation results found. Click <strong>"Re-Run Evaluation Script"</strong> above to compute metrics on the test dataset.
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Academic Discussion & Constraints Note -->
+    <div class="form-card" style="background: var(--bg-surface); border: 1.5px solid var(--border);">
+        <h3 style="font-size: 1.15rem; color: var(--primary); margin-bottom: 0.75rem;">
+            <i class="fa-solid fa-graduation-cap" style="color: var(--secondary);"></i> Academic Reflection & Real-World Dataset Requirements
+        </h3>
+        <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 0.75rem;">
+            <strong>Important AIML Note:</strong> The metrics above demonstrate the end-to-end integration of transfer learning (MobileNetV2) and OpenCV feature processing within a full-stack Flask application. In a real-world railway station or bus terminal deployment, commuter photograph quality exhibits extreme variance in lighting, angles, motion blur, and dirty tap surfaces.
+        </p>
+        <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6;">
+            A production-ready pipeline would require training on a curated corpus of 10,000+ real-world transit infrastructure images across different Indian railway divisions, incorporating active learning where station administrators' manual corrections (recorded in the <code>admin_override</code> column) serve as labeled data for continuous fine-tuning.
+        </p>
+    </div>
+</div>
+{% endblock %}

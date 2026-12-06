@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Track Report Status | InfraMitra{% endblock %}
+
+{% block content %}
+<div class="form-container" style="max-width: 820px;">
+    <!-- Search Box -->
+    <div class="form-card" style="margin-bottom: 2rem; padding: 2rem;">
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            <span class="section-tag">Public Tracking Portal</span>
+            <h1 style="font-size: 1.8rem; margin-bottom: 0.4rem;">Check Status of Your Complaint</h1>
+            <p style="color: var(--text-secondary); font-size: 0.92rem;">
+                Enter the unique Report ID provided during submission (e.g., <code>IM-20261027-A9B2</code>).
+            </p>
+        </div>
+
+        <form action="{{ url_for('track_report') }}" method="GET" style="display: flex; gap: 0.75rem; max-width: 550px; margin: 0 auto; flex-wrap: wrap;">
+            <input type="text" name="report_id" class="form-control" placeholder="Enter Report ID..." 
+                   value="{{ search_id or '' }}" style="flex: 1; min-width: 240px; text-transform: uppercase;" required>
+            <button type="submit" class="btn btn-primary" style="padding: 0.75rem 1.5rem;">
+                <i class="fa-solid fa-magnifying-glass"></i> Track Issue
+            </button>
+        </form>
+    </div>
+
+    {% if search_id and not report %}
+    <!-- Not Found Card -->
+    <div class="alert alert-danger" role="alert" style="text-align: center; justify-content: center;">
+        <i class="fa-solid fa-circle-exclamation alert-icon"></i>
+        <span>No report found with ID "<strong>{{ search_id }}</strong>". Please double check your Report ID.</span>
+    </div>
+    {% endif %}
+
+    {% if report %}
+    <!-- Report Details & Status Card -->
+    <div class="form-card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 1.25rem; margin-bottom: 1.5rem;">
+            <div>
+                <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Tracking Ticket</span>
+                <h2 style="font-size: 1.6rem; color: var(--secondary);">{{ report.report_id }}</h2>
+                <div style="font-size: 0.86rem; color: var(--text-secondary); margin-top: 0.2rem;">
+                    Reported on <strong>{{ report.created_at }}</strong>
+                </div>
+            </div>
+
+            <div style="text-align: right;">
+                <span class="badge badge-{{ report.status.lower().replace(' ', '-') }}" style="font-size: 0.95rem; padding: 0.45rem 1rem;">
+                    <i class="fa-solid {% if report.status == 'Resolved' %}fa-check-double{% elif report.status == 'In Progress' %}fa-wrench{% else %}fa-clock{% endif %}"></i>
+                    {{ report.status }}
+                </span>
+                <div style="margin-top: 0.4rem;">
+                    <span class="badge priority-{{ report.priority.lower() }}">
+                        Priority: {{ report.priority }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Issue Details Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+            <div>
+                <h4 style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 0.5rem; text-transform: uppercase;">Facility & Location</h4>
+                <p style="font-size: 1rem; font-weight: 600; color: var(--secondary); margin-bottom: 0.25rem;">
+                    {{ report.facility_name }}
+                </p>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.25rem;">
+                    <i class="fa-solid fa-location-dot" style="color: var(--primary);"></i> {{ report.platform_area }}
+                </p>
+                <p style="font-size: 0.88rem; color: var(--text-secondary);">
+                    <strong>Asset:</strong> {{ report.asset_id }} (<code>{{ report.location_id }}</code>)
+                </p>
+
+                <div style="margin-top: 1.25rem;">
+                    <h4 style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 0.35rem; text-transform: uppercase;">Problem Category</h4>
+                    <p style="font-size: 0.95rem; font-weight: 600; color: var(--primary);">
+                        <i class="fa-solid fa-triangle-exclamation"></i> {{ report.reported_category }}
+                    </p>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                        <strong>Observed Severity:</strong> {{ report.severity }}
+                    </p>
+                    {% if report.description %}
+                    <p style="font-size: 0.88rem; color: var(--text-secondary); background: var(--bg-surface); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border); margin-top: 0.75rem;">
+                        "{{ report.description }}"
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Photos Column -->
+            <div>
+                <h4 style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 0.5rem; text-transform: uppercase;">Submitted Photograph</h4>
+                <div style="border-radius: var(--radius-md); overflow: hidden; border: 1.5px solid var(--border); max-height: 220px;">
+                    <img src="{{ url_for('static', filename=report.photo_path) }}" alt="Submitted Infrastructure Issue" style="width: 100%; height: 220px; object-fit: cover;">
+                </div>
+
+                {% if report.after_photo_path %}
+                <div style="margin-top: 1rem;">
+                    <h4 style="font-size: 0.95rem; color: var(--secondary); margin-bottom: 0.5rem; text-transform: uppercase;">
+                        <i class="fa-solid fa-circle-check"></i> Repair Completed Photograph
+                    </h4>
+                    <div style="border-radius: var(--radius-md); overflow: hidden; border: 1.5px solid var(--secondary); max-height: 180px;">
+                        <img src="{{ url_for('static', filename=report.after_photo_path) }}" alt="After Repair Verification" style="width: 100%; height: 180px; object-fit: cover;">
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Maintenance History Timeline -->
+        <div style="border-top: 1px solid var(--border); padding-top: 1.5rem;">
+            <h3 style="font-size: 1.15rem; margin-bottom: 1rem; color: var(--primary);">
+                <i class="fa-solid fa-timeline"></i> Maintenance Activity Log
+            </h3>
+            
+            {% if history %}
+            <div style="position: relative; padding-left: 1.5rem; border-left: 2px solid var(--border); margin-left: 0.5rem;">
+                {% for item in history %}
+                <div style="margin-bottom: 1.25rem; position: relative;">
+                    <div style="position: absolute; left: -1.95rem; top: 0.2rem; width: 14px; height: 14px; border-radius: 50%; background: var(--secondary); border: 3px solid var(--bg-card);"></div>
+                    <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">
+                        {{ item.updated_at }} &bull; Updated by {{ item.updated_by }}
+                    </div>
+                    <div style="font-size: 0.92rem; font-weight: 600; color: var(--text-primary);">
+                        Status changed: <span style="color: var(--text-muted);">{{ item.previous_status }}</span> &rarr; <span style="color: var(--secondary); font-weight: 700;">{{ item.new_status }}</span>
+                    </div>
+                    {% if item.notes %}
+                    <p style="font-size: 0.86rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                        <em>"{{ item.notes }}"</em>
+                    </p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="font-size: 0.88rem; color: var(--text-muted);">
+                Awaiting initial technician dispatch. Report is currently logged in the queue.
+            </p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

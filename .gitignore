@@ -1,0 +1,55 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Environment variables (keep template)
+.env
+.env.*
+!.env.example
+
+# Local SQLite databases & WAL runtime files
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Runtime uploaded passenger & repair photos (preserve directory)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Generated QR code placards (preserve directory and homepage sample placard)
+static/qr_codes/*.png
+!static/qr_codes/.gitkeep
+!static/qr_codes/ST01-P01-T01.png
+
+# IDE & editor files
+.vscode/
+.idea/
+.vs/
+*.swp
+*.swo
+*~
+
+# Test, coverage, build & OS temporary files
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+desktop.ini

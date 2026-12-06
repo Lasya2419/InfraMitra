@@ -1,0 +1,262 @@
+{
+  "dataset_name": "InfraMitra Synthetic Demonstration Dataset",
+  "dataset_type": "synthetic_demonstration",
+  "is_synthetic": true,
+  "classes": [
+    "Water leakage or dripping taps",
+    "Overflowing taps or water tanks",
+    "Damaged water pipes",
+    "Drainage or waterlogging",
+    "Damaged public facilities",
+    "Other maintenance problems"
+  ],
+  "splits": {
+    "train": [
+      {
+        "filename": "train_cat0_sample01.jpg",
+        "category_index": 0,
+        "category_name": "Water leakage or dripping taps"
+      },
+      {
+        "filename": "train_cat0_sample02.jpg",
+        "category_index": 0,
+        "category_name": "Water leakage or dripping taps"
+      },
+      {
+        "filename": "train_cat0_sample03.jpg",
+        "category_index": 0,
+        "category_name": "Water leakage or dripping taps"
+      },
+      {
+        "filename": "train_cat0_sample04.jpg",
+        "category_index": 0,
+        "category_name": "Water leakage or dripping taps"
+      },
+      {
+        "filename": "train_cat1_sample01.jpg",
+        "category_index": 1,
+        "category_name": "Overflowing taps or water tanks"
+      },
+      {
+        "filename": "train_cat1_sample02.jpg",
+        "category_index": 1,
+        "category_name": "Overflowing taps or water tanks"
+      },
+      {
+        "filename": "train_cat1_sample03.jpg",
+        "category_index": 1,
+        "category_name": "Overflowing taps or water tanks"
+      },
+      {
+        "filename": "train_cat1_sample04.jpg",
+        "category_index": 1,
+        "category_name": "Overflowing taps or water tanks"
+      },
+      {
+        "filename": "train_cat2_sample01.jpg",
+        "category_index": 2,
+        "category_name": "Damaged water pipes"
+      },
+      {
+        "filename": "train_cat2_sample02.jpg",
+        "category_index": 2,
+        "category_name": "Damaged water pipes"
+      },
+      {
+        "filename": "train_cat2_sample03.jpg",
+        "category_index": 2,
+        "category_name": "Damaged water pipes"
+      },
+      {
+        "filename": "train_cat2_sample04.jpg",
+        "category_index": 2,
+        "category_name": "Damaged water pipes"
+      },
+      {
+        "filename": "train_cat3_sample01.jpg",
+        "category_index": 3,
+        "category_name": "Drainage or waterlogging"
+      },
+      {
+        "filename": "train_cat3_sample02.jpg",
+        "category_index": 3,
+        "category_name": "Drainage or waterlogging"
+      },
+      {
+        "filename": "train_cat3_sample03.jpg",
+        "category_index": 3,
+        "category_name": "Drainage or waterlogging"
+      },
+      {
+        "filename": "train_cat3_sample04.jpg",
+        "category_index": 3,
+        "category_name": "Drainage or waterlogging"
+      },
+      {
+        "filename": "train_cat4_sample01.jpg",
+        "category_index": 4,
+        "category_name": "Damaged public facilities"
+      },
+      {
+        "filename": "train_cat4_sample02.jpg",
+        "category_index": 4,
+        "category_name": "Damaged public facilities"
+      },
+      {
+        "filename": "train_cat4_sample03.jpg",
+        "category_index": 4,
+        "category_name": "Damaged public facilities"
+      },
+      {
+        "filename": "train_cat4_sample04.jpg",
+        "category_index": 4,
+        "category_name": "Damaged public facilities"
+      },
+      {
+        "filename": "train_cat5_sample01.jpg",
+        "category_index": 5,
+        "category_name": "Other maintenance problems"
+      },
+      {
+        "filename": "train_cat5_sample02.jpg",
+        "category_index": 5,
+        "category_name": "Other maintenance problems"
+      },
+      {
+        "filename": "train_cat5_sample03.jpg",
+        "category_index": 5,
+        "category_name": "Other maintenance problems"
+      },
+      {
+        "filename": "train_cat5_sample04.jpg",
+        "category_index": 5,
+        "category_name": "Other maintenance problems"
+      }
+    ],
+    "val": [
+      {
+        "filename": "val_cat0_sample01.jpg",
+        "category_index": 0,
+        "category_name": "Water leakage or dripping taps"
+      },
+      {
+        "filename": "val_cat0_sample02.jpg",
+        "category_index": 0,
+        "category_name": "Water leakage or dripping taps"
+      },
+      {
+        "filename": "val_cat1_sample01.jpg",
+        "category_index": 1,
+        "category_name": "Overflowing taps or water tanks"
+      },
+      {
+        "filename": "val_cat1_sample02.jpg",
+        "category_index": 1,
+        "category_name": "Overflowing taps or water tanks"
+      },
+      {
+        "filename": "val_cat2_sample01.jpg",
+        "category_index": 2,
+        "category_name": "Damaged water pipes"
+      },
+      {
+        "filename": "val_cat2_sample02.jpg",
+        "category_index": 2,
+        "category_name": "Damaged water pipes"
+      },
+      {
+        "filename": "val_cat3_sample01.jpg",
+        "category_index": 3,
+        "category_name": "Drainage or waterlogging"
+      },
+      {
+        "filename": "val_cat3_sample02.jpg",
+        "category_index": 3,
+        "category_name": "Drainage or waterlogging"
+      },
+      {
+        "filename": "val_cat4_sample01.jpg",
+        "category_index": 4,
+        "category_name": "Damaged public facilities"
+      },
+      {
+        "filename": "val_cat4_sample02.jpg",
+        "category_index": 4,
+        "category_name": "Damaged public facilities"
+      },
+      {
+        "filename": "val_cat5_sample01.jpg",
+        "category_index": 5,
+        "category_name": "Other maintenance problems"
+      },
+      {
+        "filename": "val_cat5_sample02.jpg",
+        "category_index": 5,
+        "category_name": "Other maintenance problems"
+      }
+    ],
+    "test": [
+      {
+        "filename": "test_cat0_sample01.jpg",
+        "category_index": 0,
+        "category_name": "Water leakage or dripping taps"
+      },
+      {
+        "filename": "test_cat0_sample02.jpg",
+        "category_index": 0,
+        "category_name": "Water leakage or dripping taps"
+      },
+      {
+        "filename": "test_cat1_sample01.jpg",
+        "category_index": 1,
+        "category_name": "Overflowing taps or water tanks"
+      },
+      {
+        "filename": "test_cat1_sample02.jpg",
+        "category_index": 1,
+        "category_name": "Overflowing taps or water tanks"
+      },
+      {
+        "filename": "test_cat2_sample01.jpg",
+        "category_index": 2,
+        "category_name": "Damaged water pipes"
+      },
+      {
+        "filename": "test_cat2_sample02.jpg",
+        "category_index": 2,
+        "category_name": "Damaged water pipes"
+      },
+      {
+        "filename": "test_cat3_sample01.jpg",
+        "category_index": 3,
+        "category_name": "Drainage or waterlogging"
+      },
+      {
+        "filename": "test_cat3_sample02.jpg",
+        "category_index": 3,
+        "category_name": "Drainage or waterlogging"
+      },
+      {
+        "filename": "test_cat4_sample01.jpg",
+        "category_index": 4,
+        "category_name": "Damaged public facilities"
+      },
+      {
+        "filename": "test_cat4_sample02.jpg",
+        "category_index": 4,
+        "category_name": "Damaged public facilities"
+      },
+      {
+        "filename": "test_cat5_sample01.jpg",
+        "category_index": 5,
+        "category_name": "Other maintenance problems"
+      },
+      {
+        "filename": "test_cat5_sample02.jpg",
+        "category_index": 5,
+        "category_name": "Other maintenance problems"
+      }
+    ]
+  },
+  "limitation_statement": "This dataset consists of synthetic demonstration samples generated to verify ML pipeline integration (data loading, training loop, validation loss, evaluation metrics, and uncertainty flags). It does NOT establish real-world generalization to actual Indian Railway station or bus terminal environments."
+}
